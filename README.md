@@ -62,6 +62,39 @@ For a production build:
 npm run build
 ```
 
+## Shareable Preset Links
+
+Open or share a demo directly in a specific industry preset:
+
+- `?preset=hvac` — HVAC demo
+- `?preset=roofing` — Roofing demo
+- `?preset=solar` — Solar demo
+
+For a deployed demo at `https://your-domain.example`, append the query to the base URL, for example `https://your-domain.example/?preset=roofing`. Preset switches also update the query string in place, so the resulting URL can be copied and shared directly.
+
+### GitHub + Vercel deployment
+
+Create and push the repository, then import it in Vercel:
+
+```bash
+git init
+git add .
+git commit -m "Add instant quote and booking demo"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/hvac-quote-engine.git
+git push -u origin main
+```
+
+In Vercel, import the GitHub repository and use the default Vite settings (`npm run build`, output directory `dist`). The included `vercel.json` rewrites SPA routes to `index.html`.
+
+The Vercel CLI is another option:
+
+```bash
+npm i -g vercel
+vercel
+vercel --prod
+```
+
 ## Customize for a Contractor in About 10 Minutes
 
 The primary configuration is [src/data/services.ts](src/data/services.ts). The shared types live in [src/types/quote.ts](src/types/quote.ts).

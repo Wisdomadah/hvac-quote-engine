@@ -19,12 +19,22 @@ const presetKey = 'hvac-quote-engine:preset'
 const serviceIcons = { repair: Wrench, replacement: Zap, maintenance: ShieldCheck }
 
 function readPreset(): PresetId {
+  const queryPreset = new URLSearchParams(window.location.search).get('preset')?.toLowerCase()
+  const routedPreset = presetIds.find(id => id === queryPreset)
+  if (routedPreset) return routedPreset
+
   try {
     const value = localStorage.getItem(presetKey)
     return presetIds.find(id => id === value) ?? 'hvac'
   } catch {
     return 'hvac'
   }
+}
+
+function updatePresetUrl(preset: PresetId) {
+  const url = new URL(window.location.href)
+  url.searchParams.set('preset', preset)
+  window.history.replaceState({}, '', url.pathname + url.search + url.hash)
 }
 
 function readLeads(preset: PresetId): QuoteLead[] {
@@ -69,6 +79,10 @@ function App() {
     setView(next)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
+  function changePreset(next: PresetId) {
+    setPreset(next)
+    updatePresetUrl(next)
+  }
   function changeStatus(id: string, status: LeadStatus) {
     updateLeads(items => items.map(lead => lead.id === id ? { ...lead, status } : lead))
   }
@@ -82,7 +96,7 @@ function App() {
           </button>
           <div className="nav-actions">
             <label className="preset-switch">Industry
-              <select value={preset} onChange={event => setPreset(event.target.value as PresetId)}>
+              <select value={preset} onChange={event => changePreset(event.target.value as PresetId)}>
                 {presetIds.map(id => <option value={id} key={id}>{presets[id].label}</option>)}
               </select>
             </label>
