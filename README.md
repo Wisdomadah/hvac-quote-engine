@@ -72,9 +72,11 @@ Open or share a demo directly in a specific industry preset:
 
 For a deployed demo at `https://your-domain.example`, append the query to the base URL, for example `https://your-domain.example/?preset=roofing`. Preset switches also update the query string in place, so the resulting URL can be copied and shared directly.
 
-### GitHub + Vercel deployment
+### Netlify deployment
 
-Create and push the repository, then import it in Vercel:
+#### GitHub import
+
+Create and push the repository, then in Netlify choose **Add new project → Import an existing project** and connect the GitHub repository:
 
 ```bash
 git init
@@ -85,15 +87,23 @@ git remote add origin https://github.com/YOUR_USERNAME/hvac-quote-engine.git
 git push -u origin main
 ```
 
-In Vercel, import the GitHub repository and use the default Vite settings (`npm run build`, output directory `dist`). The included `vercel.json` rewrites SPA routes to `index.html`.
+Use these build settings when prompted:
 
-The Vercel CLI is another option:
+- Build command: `npm run build`
+- Publish directory: `dist`
+
+The included `netlify.toml` and `public/_redirects` provide the SPA fallback. Netlify will normally detect `netlify.toml` automatically.
+
+#### Manual upload at app.netlify.com/drop
+
+Build the project locally:
 
 ```bash
-npm i -g vercel
-vercel
-vercel --prod
+npm install
+npm run build
 ```
+
+Then open `https://app.netlify.com/drop` and drag the generated `dist/` folder onto the page. Rebuild `dist/` after source changes and upload it again.
 
 ## Customize for a Contractor in About 10 Minutes
 
