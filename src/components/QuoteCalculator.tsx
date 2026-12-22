@@ -31,7 +31,7 @@ export function QuoteCalculator({ onLeadSubmit, config = hvacConfig, scopeLabel 
   const [details, setDetails] = useState({ customerName: '', customerEmail: '', customerPhone: '', preferredDate: '', zipCode: '' })
   const [submitted, setSubmitted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [notificationStatus, setNotificationStatus] = useState<'sent' | 'failed' | null>(null)
+  const [notificationStatus, setNotificationStatus] = useState<{ kind: 'sent' } | { kind: 'failed'; message: string } | null>(null)
   const estimate = calculateEstimate(service, size, zones, urgency, addOns)
   const titles = ['Choose your service', 'Tell us about your property', 'Set your service preferences', 'Request your appointment']
 
@@ -48,8 +48,9 @@ export function QuoteCalculator({ onLeadSubmit, config = hvacConfig, scopeLabel 
       ...details, status: 'New Lead',
     }
     onLeadSubmit(lead)
-    const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim()
+    const accessKey = (import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || 'c350cc70-fc81-431f-b074-bbf7ec2fb521').trim()
     if (!accessKey) {
+      setNotificationStatus({ kind: 'failed', message: 'Web3Forms access key is not configured.' })
       setSubmitted(true)
       return
     }
@@ -58,6 +59,20 @@ export function QuoteCalculator({ onLeadSubmit, config = hvacConfig, scopeLabel 
     setNotificationStatus(null)
     const presetLabel = presetName === 'hvac' ? 'HVAC' : presetName.charAt(0).toUpperCase() + presetName.slice(1)
     const addOnLabels = ADD_ONS.filter(item => addOns.includes(item.id)).map(item => item.label)
+    const message = [
+      `Preset: ${presetLabel}`,
+      `Service: ${lead.serviceTitle}`,
+      `Property size: ${SIZE_MULTIPLIERS[size].label}`,
+      `Zones: ${zones}`,
+      `Urgency: ${URGENCY_FEES[urgency].label}`,
+      `Add-ons: ${addOnLabels.join(', ') || 'None'}`,
+      `Estimate range: ${money(estimate.min)} - ${money(estimate.max)}`,
+      `Customer name: ${details.customerName}`,
+      `Email: ${details.customerEmail}`,
+      `Phone: ${details.customerPhone}`,
+      `ZIP code: ${details.zipCode}`,
+      `Preferred date: ${details.preferredDate}`,
+    ].join('\n')
     try {
       const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
@@ -65,6 +80,9 @@ export function QuoteCalculator({ onLeadSubmit, config = hvacConfig, scopeLabel 
         body: JSON.stringify({
           access_key: accessKey,
           subject: `New ${presetLabel} Quote Request: ${details.customerName}`,
+          from_name: details.customerName,
+          email: details.customerEmail,
+          message,
           preset: presetLabel,
           service: lead.serviceTitle,
           property_size: SIZE_MULTIPLIERS[size].label,
@@ -79,10 +97,31 @@ export function QuoteCalculator({ onLeadSubmit, config = hvacConfig, scopeLabel 
           preferred_date: details.preferredDate,
         }),
       })
-      const result = await response.json() as { success?: boolean }
-      setNotificationStatus(response.ok && result.success !== false ? 'sent' : 'failed')
-    } catch {
-      setNotificationStatus('failed')
+      let result: { success?: boolean; message?: string }
+      try {
+        result = await response.json() as { success?: boolean; message?: string }
+      } catch (error) {
+        const parseMessage = error instanceof Error ? error.message : String(error)
+        console.error('Web3Forms response JSON parse error', { status: response.status, statusText: response.statusText, error: parseMessage })
+        setNotificationStatus({ kind: 'failed', message: `HTTP ${response.status}: ${response.statusText || 'Unable to parse Web3Forms response'} (${parseMessage})` })
+        setIsSubmitting(false)
+        setSubmitted(true)
+        return
+      }
+      console.log('Web3Forms response', { status: response.status, statusText: response.statusText, body: result })
+      if (!response.ok || result.success !== true) {
+        console.error('Web3Forms submission failed', { status: response.status, statusText: response.statusText, body: result })
+        setNotificationStatus({
+          kind: 'failed',
+          message: result.message?.trim() || `Web3Forms HTTP ${response.status}${response.statusText ? ': ' + response.statusText : ''}`,
+        })
+      } else {
+        setNotificationStatus({ kind: 'sent' })
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      console.error('Web3Forms network error', error)
+      setNotificationStatus({ kind: 'failed', message: `Network error: ${message}` })
     } finally {
       setIsSubmitting(false)
       setSubmitted(true)
@@ -106,8 +145,11 @@ export function QuoteCalculator({ onLeadSubmit, config = hvacConfig, scopeLabel 
       <CheckCircle2 size={42} />
       <h2>Request received</h2>
       <p>Thank you, {details.customerName}. Your appointment request has been added to the pipeline.</p>
-      {notificationStatus === 'failed' && (
-        <p className="storage-warning" role="status">Email notification could not be sent, but your quote was saved successfully.</p>
+      {notificationStatus?.kind === 'failed' && (
+        <p className="storage-warning" role="status">
+          Email notification could not be sent, but your quote was saved successfully.<br />
+          {notificationStatus.message}
+        </p>
       )}
       <button type="button" className="btn btn-primary" onClick={reset}>Start another quote</button>
     </section>
