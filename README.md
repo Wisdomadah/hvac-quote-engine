@@ -105,6 +105,12 @@ npm run build
 
 Then open `https://app.netlify.com/drop` and drag the generated `dist/` folder onto the page. Rebuild `dist/` after source changes and upload it again.
 
+## Email Notifications with Web3Forms
+
+1. Get a free access key: open [web3forms.com](https://web3forms.com), create a key, and enter the email address where quote requests should arrive.
+2. In Netlify, open **Site settings → Environment variables**, add `VITE_WEB3FORMS_ACCESS_KEY`, and paste the key. For local use, copy `.env.example` to `.env.local` and set the same variable.
+3. Redeploy the Netlify site (or trigger a new deploy) so Vite includes the environment variable. If the key is not configured, quote requests continue to save locally without email delivery.
+
 ## Customize for a Contractor in About 10 Minutes
 
 The primary configuration is [src/data/services.ts](src/data/services.ts). The shared types live in [src/types/quote.ts](src/types/quote.ts).

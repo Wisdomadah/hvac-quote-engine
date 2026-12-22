@@ -11,10 +11,11 @@ const localToday = () => {
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-')
 }
 
-export function QuoteCalculator({ onLeadSubmit, config = hvacConfig, scopeLabel = 'HVAC zones' }: {
+export function QuoteCalculator({ onLeadSubmit, config = hvacConfig, scopeLabel = 'HVAC zones', presetName = 'hvac' }: {
   onLeadSubmit: (lead: QuoteLead) => void
   config?: QuoteConfig
   scopeLabel?: string
+  presetName?: 'hvac' | 'roofing' | 'solar'
 }) {
   const { ADD_ONS, calculateEstimate, SERVICES, SIZE_MULTIPLIERS, URGENCY_FEES } = config
   const sizes: { id: PropertySize; label: string; hint: string }[] =
@@ -29,10 +30,12 @@ export function QuoteCalculator({ onLeadSubmit, config = hvacConfig, scopeLabel 
   const [addOns, setAddOns] = useState<string[]>([])
   const [details, setDetails] = useState({ customerName: '', customerEmail: '', customerPhone: '', preferredDate: '', zipCode: '' })
   const [submitted, setSubmitted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [notificationStatus, setNotificationStatus] = useState<'sent' | 'failed' | null>(null)
   const estimate = calculateEstimate(service, size, zones, urgency, addOns)
   const titles = ['Choose your service', 'Tell us about your property', 'Set your service preferences', 'Request your appointment']
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (step < 3) {
       setStep(step + 1)
@@ -45,7 +48,45 @@ export function QuoteCalculator({ onLeadSubmit, config = hvacConfig, scopeLabel 
       ...details, status: 'New Lead',
     }
     onLeadSubmit(lead)
-    setSubmitted(true)
+    const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim()
+    if (!accessKey) {
+      setSubmitted(true)
+      return
+    }
+
+    setIsSubmitting(true)
+    setNotificationStatus(null)
+    const presetLabel = presetName === 'hvac' ? 'HVAC' : presetName.charAt(0).toUpperCase() + presetName.slice(1)
+    const addOnLabels = ADD_ONS.filter(item => addOns.includes(item.id)).map(item => item.label)
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: accessKey,
+          subject: `New ${presetLabel} Quote Request: ${details.customerName}`,
+          preset: presetLabel,
+          service: lead.serviceTitle,
+          property_size: SIZE_MULTIPLIERS[size].label,
+          zones,
+          urgency: URGENCY_FEES[urgency].label,
+          add_ons: addOnLabels.join(', ') || 'None',
+          estimate_range: `${money(estimate.min)} - ${money(estimate.max)}`,
+          customer_name: details.customerName,
+          customer_email: details.customerEmail,
+          customer_phone: details.customerPhone,
+          zip_code: details.zipCode,
+          preferred_date: details.preferredDate,
+        }),
+      })
+      const result = await response.json() as { success?: boolean }
+      setNotificationStatus(response.ok && result.success !== false ? 'sent' : 'failed')
+    } catch {
+      setNotificationStatus('failed')
+    } finally {
+      setIsSubmitting(false)
+      setSubmitted(true)
+    }
   }
 
   function reset() {
@@ -57,6 +98,7 @@ export function QuoteCalculator({ onLeadSubmit, config = hvacConfig, scopeLabel 
     setAddOns([])
     setDetails({ customerName: '', customerEmail: '', customerPhone: '', preferredDate: '', zipCode: '' })
     setSubmitted(false)
+    setNotificationStatus(null)
   }
 
   if (submitted) return (
@@ -64,6 +106,9 @@ export function QuoteCalculator({ onLeadSubmit, config = hvacConfig, scopeLabel 
       <CheckCircle2 size={42} />
       <h2>Request received</h2>
       <p>Thank you, {details.customerName}. Your appointment request has been added to the pipeline.</p>
+      {notificationStatus === 'failed' && (
+        <p className="storage-warning" role="status">Email notification could not be sent, but your quote was saved successfully.</p>
+      )}
       <button type="button" className="btn btn-primary" onClick={reset}>Start another quote</button>
     </section>
   )
@@ -82,7 +127,7 @@ export function QuoteCalculator({ onLeadSubmit, config = hvacConfig, scopeLabel 
         <div className="progress-fill" style={{ width: ((step + 1) * 25) + '%' }} />
       </div>
       <form onSubmit={submit}>
-        <div className="step-content">
+        <div className="step-content" key={step}>
           <h3 className="step-title">{titles[step]}</h3>
           {step === 0 && <div className="options-grid">
             {SERVICES.map(item => {
@@ -134,7 +179,9 @@ export function QuoteCalculator({ onLeadSubmit, config = hvacConfig, scopeLabel 
         <p className="disclaimer"><ShieldCheck size={17} /> Preliminary estimate only. Final pricing depends on an on-site assessment. Appointment dates are subject to confirmation.</p>
         <div className="step-actions">
           {step > 0 && <button type="button" className="btn btn-secondary" onClick={() => setStep(step - 1)}><ArrowLeft size={17} /> Back</button>}
-          <button type="submit" className="btn btn-primary">{step === 3 ? 'Request appointment' : 'Continue'} <ArrowRight size={17} /></button>
+          <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+            {isSubmitting ? 'Sending request…' : step === 3 ? 'Request appointment' : 'Continue'} <ArrowRight size={17} />
+          </button>
         </div>
       </form>
     </section>

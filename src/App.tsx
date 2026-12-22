@@ -112,7 +112,7 @@ function App() {
       {view === 'public' ? <main>
         <section className="hero">
           <div className="hero-layout page-container">
-            <div className="hero-copy">
+            <div className="hero-copy" key={preset}>
               <span className="hero-badge"><span className="badge-dot" /> {BRAND_CONFIG.badgeText}</span>
               <h1>{current.headline}</h1>
               <p className="hero-description">{current.description}</p>
@@ -128,7 +128,7 @@ function App() {
               </div>
             </div>
             <div id="quote" className="quote-anchor">
-              <QuoteCalculator key={preset} config={current.config} scopeLabel={current.scopeLabel} onLeadSubmit={lead => updateLeads(items => [lead, ...items])} />
+              <QuoteCalculator key={preset} presetName={preset} config={current.config} scopeLabel={current.scopeLabel} onLeadSubmit={lead => updateLeads(items => [lead, ...items])} />
             </div>
           </div>
         </section>
