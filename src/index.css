@@ -145,6 +145,38 @@ input[type="range"] { width: 100%; accent-color: var(--teal); margin: 12px 0 0; 
 .icon-btn { display: grid; place-items: center; border: 1px solid #e6c9c9; color: #a43b3b; background: #fff8f8; border-radius: 9px; width: 39px; height: 39px; }
 .icon-btn:hover { background: #ffe5e5; }
 .storage-warning { background: #fff1d6; color: #704400; padding: 10px 16px; font-size: .85rem; }
+.admin-tabs { margin-bottom: 22px; }
+.pricing-settings { background: white; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.pricing-settings > h2 { font-size: 1.55rem; }
+.pricing-settings > p { color: var(--muted); line-height: 1.5; margin-top: 7px; }
+.pricing-settings > h3 { margin: 24px 0 10px; font-size: 1.05rem; }
+.pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.pricing-group { min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 10px; }
+.pricing-group legend { padding: 0 5px; color: var(--ink); font-size: .82rem; font-weight: 800; }
+.pricing-message { color: var(--teal-dark); font-weight: 700; margin-top: 12px; }
+.team-settings { display: grid; gap: 14px; }
+.demo-storage-note { border-left: 3px solid #75b5ad; background: #f4fbf9; padding: 10px 12px; border-radius: 8px; color: var(--muted); font-size: .82rem; }
+.admin-enroll-form { display: grid; grid-template-columns: 1fr 1.4fr 1fr auto; align-items: end; gap: 12px; }
+.admin-enroll-form .btn { height: 40px; }
+.admin-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+.admin-table th, .admin-table td { text-align: left; padding: 12px; border-bottom: 1px solid var(--line); }
+.admin-table th { color: var(--muted); background: #f7f9fa; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; }
+.admin-table tbody tr:last-child td { border-bottom: 0; }
+.role-badge { display: inline-block; border-radius: 20px; padding: 4px 8px; font-size: .72rem; font-weight: 800; }
+.role-badge.owner { background: #e4eaf7; color: #374d78; }
+.role-badge.admin { background: #dff3ef; color: var(--teal-dark); }
+.remove-admin { padding: 7px 10px; font-size: .78rem; }
+.owner-lock { color: var(--muted); font-size: .78rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.admin-login-wrapper { flex: 1; display: grid; place-items: center; padding: 48px 16px; background: #edf4f4; }
+.admin-login-card { width: min(100%, 430px); display: grid; gap: 14px; background: white; border: 1px solid var(--line); border-radius: 20px; padding: 28px; box-shadow: 0 18px 45px rgba(16,42,59,.12); }
+.admin-login-card h1 { font-size: 2rem; }
+.admin-login-card > p:not(.demo-storage-note) { color: var(--muted); }
+.admin-login-form { display: grid; gap: 12px; }
+.login-error { color: #9b3434; background: #fff1f1; border-radius: 8px; padding: 9px 10px; font-size: .84rem; }
+.admin-header { position: relative; }
+.sign-out-button { margin-top: 14px; }
 @media (min-width: 600px) {
   .page-container { width: min(100% - 64px, 1200px); }
   .quote-card { padding: 26px; }
@@ -153,6 +185,97 @@ input[type="range"] { width: 100%; accent-color: var(--teal); margin: 12px 0 0; 
   .form-grid, .leads-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-layout { padding-block: 48px; }
   .services-section, .admin-wrapper { padding-block: 48px; }
+}
+@media (max-width: 699px) {
+  .admin-enroll-form { grid-template-columns: 1fr; }
+  .admin-enroll-form .btn { width: 100%; }
+  .admin-table { min-width: 620px; }
+}
+@media (min-width: 700px) {
+  .sign-out-button { position: absolute; right: 0; top: 0; margin-top: 0; }
+}
+@media (max-width: 768px) {
+  html, body, #root { max-width: 100%; overflow-x: hidden; }
+  button, input, select { min-height: 44px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .page-container { width: min(100% - 32px, 1200px); }
+  .navbar { align-items: flex-start; }
+  .nav-actions { width: 100%; align-items: stretch; }
+  .preset-switch { width: 100%; justify-content: space-between; }
+  .preset-switch select { min-height: 44px; flex: 1; max-width: 230px; }
+  .view-toggle { width: 100%; }
+  .view-toggle button { flex: 1; min-height: 44px; justify-content: center; }
+  .phone-link { min-height: 44px; justify-content: center; width: 100%; }
+  .hero-layout { gap: 22px; padding-block: 32px; }
+  .hero h1 { font-size: clamp(2.35rem, 12vw, 4rem); }
+  .trust-list { gap: 10px 14px; }
+  .quote-card { padding: 18px; }
+  .options-grid, .options-grid.compact, .services-grid, .form-grid, .leads-grid, .kpi-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .option-card, .addon-item, .field input, .lead-actions select { min-height: 44px; }
+  .option-card { width: 100%; }
+  .full-width { grid-column: auto; }
+  .step-actions { width: 100%; }
+  .step-actions .btn { min-height: 44px; }
+  .admin-wrapper { padding-block: 28px; }
+  .admin-header { padding-right: 0; }
+  .filter-tabs, .admin-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+  .filter-tabs .tab-btn, .admin-tabs .tab-btn { flex: 0 0 auto; min-height: 44px; }
+  .pricing-settings { padding: 16px; max-width: 100%; }
+  .pricing-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-enroll-form { grid-template-columns: minmax(0, 1fr); }
+  .admin-enroll-form .btn { width: 100%; min-height: 44px; }
+  .admin-table-wrap { max-width: 100%; }
+  .sign-out-button { position: static; margin-top: 14px; }
+  .admin-login-wrapper { padding: 32px 16px; }
+  .admin-login-card { padding: 22px; }
+  .footer-inner { align-items: center; }
+}
+
+@media (max-width: 480px) {
+  .page-container { width: calc(100% - 24px); }
+  .navbar { gap: 10px; padding-block: 10px; }
+  .brand { font-size: 1rem; }
+  .brand-mark { width: 38px; height: 38px; }
+  .nav-actions { gap: 8px; }
+  .hero-layout { padding-block: 24px; }
+  .hero h1 { font-size: clamp(2.15rem, 13vw, 3.15rem); margin-top: 16px; }
+  .hero-description { font-size: .96rem; }
+  .hero-badge { max-width: 100%; line-height: 1.35; }
+  .trust-list { display: grid; grid-template-columns: 1fr; }
+  .quote-card { border-radius: 16px; padding: 14px; }
+  .quote-header { align-items: flex-start; }
+  .pill { font-size: .68rem; }
+  .step-count { font-size: .72rem; }
+  .live-estimate { padding: 12px; }
+  .estimate-value { font-size: clamp(1.35rem, 8vw, 1.75rem); overflow-wrap: anywhere; }
+  .step-title { font-size: 1.12rem; }
+  .option-card { padding: 12px; }
+  .addon-item { align-items: flex-start; }
+  .addon-item span:last-child { white-space: normal; text-align: right; }
+  .step-actions { flex-direction: column-reverse; }
+  .step-actions .btn { width: 100%; }
+  .services-section { padding-block: 34px; }
+  .service-card, .kpi-card, .lead-card, .empty-state { padding: 16px; }
+  .kpi-card strong { overflow-wrap: anywhere; }
+  .lead-actions { flex-wrap: wrap; }
+  .lead-actions select { width: 100%; flex-basis: 100%; }
+  .pricing-settings { border-radius: 14px; padding: 14px; }
+  .pricing-settings > h2 { font-size: 1.35rem; }
+  .pricing-group { padding: 10px; }
+  .admin-login-wrapper { padding: 24px 12px; }
+  .admin-login-card { padding: 20px 16px; border-radius: 16px; }
+  .admin-login-card h1 { font-size: 1.75rem; }
+  .admin-login-form .btn { width: 100%; min-height: 44px; }
+  .admin-table { min-width: 560px; }
+  .footer-inner { flex-direction: column; align-items: flex-start; }
 }
 @media (min-width: 960px) {
   .hero-layout { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 42px; padding-block: 56px; }

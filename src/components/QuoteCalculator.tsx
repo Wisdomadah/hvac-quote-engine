@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, CheckCircle2, ClipboardCheck, Fan, Gauge, ShieldCheck, Wrench } from 'lucide-react'
 import * as hvacConfig from '../data/services'
+import { calculateEstimateWithOverrides } from '../pricingOverrides'
 import type { PropertySize, QuoteLead, ServiceCategory, UrgencyLevel } from '../types/quote'
 
 const serviceIcons = { repair: Wrench, replacement: Fan, maintenance: ClipboardCheck }
@@ -17,7 +18,7 @@ export function QuoteCalculator({ onLeadSubmit, config = hvacConfig, scopeLabel 
   scopeLabel?: string
   presetName?: 'hvac' | 'roofing' | 'solar'
 }) {
-  const { ADD_ONS, calculateEstimate, SERVICES, SIZE_MULTIPLIERS, URGENCY_FEES } = config
+  const { ADD_ONS, SERVICES, SIZE_MULTIPLIERS, URGENCY_FEES } = config
   const sizes: { id: PropertySize; label: string; hint: string }[] =
     (['small', 'medium', 'large'] as const).map(id => ({ id, label: SIZE_MULTIPLIERS[id].label, hint: SIZE_MULTIPLIERS[id].range }))
   const urgencies: { id: UrgencyLevel; label: string; hint: string }[] =
@@ -32,7 +33,7 @@ export function QuoteCalculator({ onLeadSubmit, config = hvacConfig, scopeLabel 
   const [submitted, setSubmitted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [notificationStatus, setNotificationStatus] = useState<{ kind: 'sent' } | { kind: 'failed'; message: string } | null>(null)
-  const estimate = calculateEstimate(service, size, zones, urgency, addOns)
+  const estimate = calculateEstimateWithOverrides(presetName, config, service, size, zones, urgency, addOns)
   const titles = ['Choose your service', 'Tell us about your property', 'Set your service preferences', 'Request your appointment']
 
   async function submit(event: FormEvent<HTMLFormElement>) {

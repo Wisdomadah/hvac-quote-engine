@@ -40,3 +40,12 @@ export interface QuoteLead {
   zipCode: string;
   status: LeadStatus;
 }
+
+export interface AdminUser {
+  id: string;
+  name: string;
+  email: string;
+  passcode: string;
+  role: 'owner' | 'admin';
+  addedAt: string;
+}

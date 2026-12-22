@@ -145,7 +145,7 @@ function App() {
             })}
           </div>
         </section>
-      </main> : <AdminDashboard key={preset} leads={leads} scopeUnit={current.scopeUnit} onStatusChange={changeStatus} onDeleteLead={id => updateLeads(items => items.filter(lead => lead.id !== id))} />}
+      </main> : <AdminDashboard key={preset} presetName={preset} config={current.config} leads={leads} scopeUnit={current.scopeUnit} onStatusChange={changeStatus} onDeleteLead={id => updateLeads(items => items.filter(lead => lead.id !== id))} />}
       <footer className="site-footer">
         <div className="page-container footer-inner"><span>{BRAND_CONFIG.companyName} · {BRAND_CONFIG.tagline}</span><span>© {new Date().getFullYear()} {BRAND_CONFIG.companyName}</span></div>
       </footer>
